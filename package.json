@@ -31,6 +31,8 @@
     "e2e:lane": "node --env-file=.env tests/e2e/verified-lane.mjs",
     "test:live": "vitest run packages/concordium/src/live.test.ts",
     "probe:registry": "node scripts/probe-registry.mjs",
+    "check:agent": "node --import tsx scripts/check-agent.mjs",
+    "check:signature": "node --import tsx scripts/check-wallet-signature.mjs",
     "e2e:ai": "node --env-file=.env tests/e2e/ai-features.mjs",
     "worker": "tsx --env-file=.env apps/worker/src/worker.ts",
     "worker:stats": "tsx --env-file=.env apps/worker/src/admin.ts stats",
