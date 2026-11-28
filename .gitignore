@@ -58,3 +58,4 @@ Thumbs.db
 # Agent/model debug traces must never be committed
 agent-traces/
 *.trace.json
+*.stackdump
