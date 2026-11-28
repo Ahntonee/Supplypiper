@@ -20,7 +20,7 @@ Prices come from the supplier's catalogue and settings by exact integer arithmet
 
 ## What is stored
 `AgentRun`: kind, state, a SHA-256 of the input and its length (**not the text**), provider and model names, token counts, cost in micro-USD, failure reason, and the result with the **delivery address redacted**. `ToolExecution`: tool name, status and redacted input and outcome, with a per-call idempotency key. **Never stored:** the buyer's raw description, the model's reasoning, API keys. Each run has token, tool-call, turn, cost and time limits; each person has an hourly run limit; a run can be cancelled; runs left mid-flight by a dead process are closed as failed on startup. No database transaction is held open during a model call.
-**Retention:** no retention or deletion policy is implemented for runs yet. This is open and must be decided before real use.
+**Retention:** no retention or deletion policy is implemented for runs yet (the worker's cleanup deliberately leaves AI runs alone). This is open and must be decided before real use.
 
 ## Known limits
 The live provider path has **never been exercised**: no API key was available. Tests use a scripted model. The optional server-side refusal fallback (`AI_REFUSAL_FALLBACK`) is off because it could not be tested. Default prices (`AI_*_MICROUSD_PER_MTOK`) are Anthropic's published rates as cached on 2026-11-03: verify them before relying on cost figures. A real-provider check, with a bounded cost, still needs a key and the owner's approval of the spend.

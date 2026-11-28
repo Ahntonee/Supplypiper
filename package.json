@@ -35,6 +35,7 @@
     "worker": "tsx --env-file=.env apps/worker/src/worker.ts",
     "worker:stats": "tsx --env-file=.env apps/worker/src/admin.ts stats",
     "worker:dead": "tsx --env-file=.env apps/worker/src/admin.ts list-dead",
+    "worker:retention": "tsx --env-file=.env apps/worker/src/admin.ts retention",
     "e2e:worker": "node --env-file=.env tests/e2e/email-worker.mjs"
   },
   "devDependencies": {

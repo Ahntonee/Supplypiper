@@ -1,3 +1,5 @@
+import { DEFAULT_RETENTION, type RetentionPolicy } from "./retention";
+
 export type EmailMode = "dev" | "smtp";
 export type AppMode = "demo" | "testnet" | "production";
 
@@ -6,6 +8,8 @@ export interface WorkerConfig {
   /** null = any recipient. Required in smtp mode outside production so a pilot cannot email real people by accident. */
   allowedDomains: string[] | null; baseUrl: string; modeLabel: string;
   pollMs: number; batch: number; leaseMs: number; maxAttempts: number;
+  /** Minutes between cleanup passes; 0 switches automatic cleanup off. */
+  retentionIntervalMin: number; retention: RetentionPolicy;
 }
 
 export class WorkerConfigError extends Error {
@@ -38,10 +42,21 @@ export function loadWorkerConfig(env: Record<string, string | undefined>): Worke
     if (mode !== "production" && allowed.length === 0) problems.push("outside production, live email needs EMAIL_ALLOWED_DOMAINS (the pilot recipients' domains)");
   }
   const pollMs = int("WORKER_POLL_MS", 2000, 100, 60_000), batch = int("WORKER_BATCH", 10, 1, 200), leaseMs = int("WORKER_LEASE_MS", 120_000, 5_000, 3_600_000), maxAttempts = int("WORKER_MAX_ATTEMPTS", 8, 1, 50);
+  const retentionIntervalMin = int("RETENTION_INTERVAL_MIN", 60, 0, 10_080);
+  const days = (name: string, dflt: number) => int(name, dflt, 1, 3650);
+  const retention: RetentionPolicy = {
+    outboxDeliveredDays: days("RETENTION_OUTBOX_DELIVERED_DAYS", DEFAULT_RETENTION.outboxDeliveredDays),
+    outboxDeadDays: days("RETENTION_OUTBOX_DEAD_DAYS", DEFAULT_RETENTION.outboxDeadDays),
+    notificationReadDays: days("RETENTION_NOTIFICATION_READ_DAYS", DEFAULT_RETENTION.notificationReadDays),
+    notificationUnreadDays: days("RETENTION_NOTIFICATION_UNREAD_DAYS", DEFAULT_RETENTION.notificationUnreadDays),
+    sessionDays: days("RETENTION_SESSION_DAYS", DEFAULT_RETENTION.sessionDays),
+    authTokenDays: days("RETENTION_AUTH_TOKEN_DAYS", DEFAULT_RETENTION.authTokenDays),
+    loginAttemptDays: days("RETENTION_LOGIN_ATTEMPT_DAYS", DEFAULT_RETENTION.loginAttemptDays),
+  };
   if (problems.length) throw new WorkerConfigError(problems);
   return {
     mode: mode!, databaseUrl, emailMode, from: env.EMAIL_FROM || null, smtpUrl: env.SMTP_URL || null, allowedDomains: allowed.length ? allowed : null, baseUrl,
     modeLabel: mode === "demo" ? "[Demo] " : mode === "testnet" ? "[Testnet] " : "",
-    pollMs, batch, leaseMs, maxAttempts,
+    pollMs, batch, leaseMs, maxAttempts, retentionIntervalMin, retention,
   };
 }

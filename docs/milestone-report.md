@@ -46,7 +46,7 @@ Rules held throughout: no invented quotes, stock, verification or metrics; a hum
 - **Real AI provider never exercised** (no key was available); only a scripted model. With no provider, AI features say "unavailable" and the product works fully without them.
 - **No positive real-wallet proof** of agent ownership; agent registration and card publishing not built; mainnet never run. Only 1 of 200 sampled testnet agents passed every badge check, which shaped the design.
 - **Payments** (x402) disabled and not built. Escrow, lending and custody are out of scope.
-- Not yet built: final QA and deployment rehearsal, grant evidence package, retention/cleanup policies (outbox rows, notifications, AI runs), alert routing, settings and member-management screens, request expiry jobs.
+- Not yet built: final QA and deployment rehearsal, grant evidence package, retention for AI runs and other records (cleanup of outbox, notifications, sessions and tokens was added after this report), alert routing, settings and member-management screens, request expiry jobs.
 - One unexplained observation: the first run of the worker integration tests showed three failures that did not recur in four later runs. Recorded as unexplained in the QA report.
 - Not tested: Safari, Firefox, Android, keyboard-only and screen-reader passes, load.
 - Ownership: split 50/50; the second party is recorded as "Not specified in this brief". No open-source licence has been chosen.
@@ -56,5 +56,5 @@ Rules held throughout: no invented quotes, stock, verification or metrics; a hum
 1. Choose an email provider and sender domain; configure SPF/DKIM/DMARC; run a small allow-listed pilot send with the operator's explicit approval.
 2. Run the real AI provider once under a capped budget, with approval of the spend.
 3. Build agent registration and publishing, and obtain a real-wallet ownership proof on testnet.
-4. Retention and cleanup jobs; alert routing on `/health/worker` and the dead-letter count.
+4. Alert routing on `/health/worker` and the dead-letter count.
 5. Deployment rehearsal and the grant evidence package.

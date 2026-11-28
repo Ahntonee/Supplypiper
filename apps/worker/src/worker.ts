@@ -2,6 +2,7 @@ import { hostname } from "node:os";
 import { PrismaClient } from "@prisma/client";
 import { loadWorkerConfig } from "./config";
 import { heartbeat, runOnce, type DeliverDeps } from "./deliver";
+import { runRetention } from "./retention";
 import { DevInboxProvider, SmtpProvider, type EmailProvider } from "./providers";
 
 const config = loadWorkerConfig(process.env);
@@ -21,8 +22,17 @@ const startedAt = new Date();
 log({ level: "info", msg: "worker started", mode: config.mode, email: config.emailMode, provider: provider.name, recipientsRestricted: !!config.allowedDomains });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+let lastRetention = 0; // first pass runs on the first loop, then every RETENTION_INTERVAL_MIN
 while (!stopping) {
   try {
+    if (config.retentionIntervalMin > 0 && Date.now() - lastRetention >= config.retentionIntervalMin * 60_000) {
+      lastRetention = Date.now();
+      try {
+        const c = await runRetention(prisma, config.retention);
+        const total = Object.entries(c).reduce((s, [k, v]) => s + (typeof v === "number" && k !== "sentEmails" ? v : 0), 0);
+        if (total > 0) log({ level: "info", msg: "retention cleanup", ...c });
+      } catch (e) { log({ level: "error", msg: "retention cleanup failed; delivery continues", error: e instanceof Error ? e.message.slice(0, 200) : "unknown" }); }
+    }
     const r = await runOnce(deps);
     await heartbeat(prisma, "email-outbox", startedAt, { processed: r.delivered + r.dead, failed: r.failed });
     if (r.claimed > 0) log({ level: r.failed + r.dead > 0 ? "warn" : "info", msg: "batch", ...r });
