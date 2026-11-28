@@ -16,6 +16,7 @@
 - Auth and organisations API (`/api/v1/auth/*`, `/api/v1/orgs*`, `/api/v1/invitations/accept`): sessions, CSRF, roles, invitations, tenant isolation.
 
 - Email worker and notifications (see [docs/email-worker.md](docs/email-worker.md)): durable outbox with retries and a dead-letter state, development inbox, SMTP adapter gated behind explicit operator approval and a recipient allow-list, in-app notifications, password reset and invitation pages. At-least-once delivery, not exactly-once. **No real provider has been used.**
+- Deployment (see [docs/deployment.md](docs/deployment.md)): a local rehearsal script checks migrations, configuration guards and a testnet-mode API plus worker against a scratch database. **Nothing is deployed anywhere**; no host, TLS, backup procedure or alerting exists. Grant evidence index: [docs/grant/evidence-package.md](docs/grant/evidence-package.md).
 
 ## Modes
 | | Demo | Testnet pilot | Production |
