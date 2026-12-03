@@ -2,6 +2,7 @@
 // (it does not call the Concordium registry at boot). What it proves, what it does not: see docs/deployment.md.
 //   1. a scratch database is created, migrations applied from zero, a second run is a no-op
 //   2. configuration guards refuse unsafe production/testnet settings (config level, plus two real process starts)
+//   (the API and worker under test are the built bundles from npm run build:server)
 //   3. API in TESTNET mode (the real-verification, no-dev-inbox profile) starts against that database and answers as a deployed instance should
 //   4. the worker starts, reports a heartbeat, delivers nothing it should not, and stops cleanly on SIGTERM
 // Needs the dev PostgreSQL running (`npm run db:dev`). Run: node --import tsx scripts/rehearse-deploy.mjs
@@ -38,14 +39,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (fn, ms = 20000) => { const end = Date.now() + ms; let last; while (Date.now() < end) { try { const v = await fn(); if (v) return v; } catch (e) { last = e; } await sleep(250); } throw last ?? new Error("timed out"); };
 const throwsWith = (fn, Err, text) => { try { fn(); } catch (e) { assert.ok(e instanceof Err, `expected ${Err.name}, got ${e}`); assert.match(e.message, text); return true; } assert.fail(`did not throw (${text})`); };
 
+// The processes under test are the BUILT bundles (npm run build:server), i.e. what would be deployed, not TypeScript run through tsx.
+const BUILT = { "apps/api/src/server.ts": "dist/server/api.js", "apps/worker/src/worker.ts": "dist/server/worker.js" };
 function start(entry, env) {
-  const p = spawn(process.execPath, ["--import", "tsx", entry], { env, stdio: ["ignore", "pipe", "pipe"] });
+  const p = spawn(process.execPath, [BUILT[entry]], { env, stdio: ["ignore", "pipe", "pipe"] });
   p.log = ""; p.stdout.on("data", (d) => { p.log += d; }); p.stderr.on("data", (d) => { p.log += d; });
   p.exited = new Promise((r) => p.on("exit", (code, sig) => r({ code, sig })));
   return p;
 }
 const get = (path, headers = {}) => fetch(`http://127.0.0.1:${PORT}${path}`, { headers });
 
+execFileSync(process.execPath, ["scripts/build-server.mjs"], { stdio: "pipe" });
 const admin = new PrismaClient({ datasources: { db: { url: ADMIN_URL } } });
 let api = null, worker = null;
 try {

@@ -32,7 +32,8 @@ Node v20.18.0 (older LTS line; Node 22/24 preferred — **decision pending**), n
 - [x] In-app notifications (committed in the same transaction as the change), header bell with unread count, notifications page that switches organisation when needed; **/forgot-password, /reset-password, /accept-invite** pages so every emailed link lands on a real page; dev inbox shows queue state honestly
 - [ ] **Not done:** a real email provider (none chosen or credentialed; live delivery never exercised), sender-domain authentication, bounce handling, notification preferences, push, alert routing. Retention for outbox, notifications, sessions, tokens and login attempts now exists (configurable, dry-run first, tested on real PostgreSQL); audit trail, orders, quotes and AI runs are deliberately not purged and have no retention decision
 - [x] **Retention cleanup** (`apps/worker/src/retention.ts`) and a local **deployment rehearsal** (`scripts/rehearse-deploy.mjs`, `docs/deployment.md`, `docs/deploy-rehearsal-results.json`); grant evidence index in `docs/grant/evidence-package.md`
-- [ ] **Not done:** any real deployment (no host, TLS, CI, image or backup procedure), graceful-shutdown rehearsal on Linux, backup/restore drill, alert routing
+- [x] **Server build** (`npm run build:server` bundles the API, worker and operator CLI to `dist/server`, no tsx at run time); the rehearsal now runs the built files. `Dockerfile`, `deploy/nginx.conf` and `deploy/testnet.env.example` are written but **untested** (no Docker or nginx on the development machine)
+- [ ] **Not done:** any real deployment (no host, TLS, CI or backup procedure; no image built), graceful-shutdown rehearsal on Linux, backup/restore drill, alert routing
 
 ## Stage 2 — Procurement without AI
 - [x] Pure domain: money, units, landed total, deterministic comparison with lanes/exclusions, approval-commit check, state machines

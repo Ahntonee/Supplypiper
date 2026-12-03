@@ -1,16 +1,16 @@
 {
-  "rehearsedAt": "2026-11-28T11:09:04.492Z",
+  "rehearsedAt": "2026-12-03T16:46:29.216Z",
   "node": "v20.18.0",
   "steps": [
     {
       "name": "scratch database created",
       "ok": true,
-      "ms": 1655
+      "ms": 2242
     },
     {
       "name": "migrate deploy applies every migration from an empty database",
       "ok": true,
-      "ms": 12567,
+      "ms": 11401,
       "detail": {
         "migrations": 5
       }
@@ -18,7 +18,7 @@
     {
       "name": "a second migrate deploy changes nothing",
       "ok": true,
-      "ms": 11879
+      "ms": 10045
     },
     {
       "name": "a safe production configuration is accepted",
@@ -63,7 +63,7 @@
     {
       "name": "API refuses: AI provider without a key",
       "ok": true,
-      "ms": 1
+      "ms": 0
     },
     {
       "name": "a fully approved live-email production worker configuration is accepted",
@@ -73,7 +73,7 @@
     {
       "name": "worker: production on the dev inbox is refused",
       "ok": true,
-      "ms": 0
+      "ms": 1
     },
     {
       "name": "worker: live email without explicit approval is refused",
@@ -83,7 +83,7 @@
     {
       "name": "worker: testnet live email without a recipient allow-list is refused",
       "ok": true,
-      "ms": 1
+      "ms": 0
     },
     {
       "name": "worker: live email without a sender is refused",
@@ -93,32 +93,32 @@
     {
       "name": "a real API process exits non-zero on an unsafe production configuration",
       "ok": true,
-      "ms": 5965
+      "ms": 3240
     },
     {
       "name": "a real worker process exits non-zero on the dev inbox in production",
       "ok": true,
-      "ms": 1734
+      "ms": 962
     },
     {
       "name": "API starts and becomes ready",
       "ok": true,
-      "ms": 9725
+      "ms": 3585
     },
     {
       "name": "/health and /ready answer 200",
       "ok": true,
-      "ms": 21
+      "ms": 24
     },
     {
       "name": "the environment endpoint reports testnet honestly",
       "ok": true,
-      "ms": 14
+      "ms": 21
     },
     {
       "name": "the development inbox serves nothing (not registered; anonymous callers are turned away by the auth layer)",
       "ok": true,
-      "ms": 11,
+      "ms": 13,
       "detail": {
         "status": 401
       }
@@ -126,42 +126,42 @@
     {
       "name": "security headers present, nothing cached, no framework banner",
       "ok": true,
-      "ms": 7
+      "ms": 9
     },
     {
       "name": "a protected route refuses an anonymous caller",
       "ok": true,
-      "ms": 6
+      "ms": 8
     },
     {
       "name": "a cross-origin write is blocked, an allowed origin is accepted",
       "ok": true,
-      "ms": 398
+      "ms": 485
     },
     {
       "name": "the verification email is queued, not sent, until a worker runs",
       "ok": true,
-      "ms": 166
+      "ms": 154
     },
     {
       "name": "/health/worker is 503 'no_worker_seen' before any worker has run",
       "ok": true,
-      "ms": 148
+      "ms": 176
     },
     {
       "name": "worker starts and /health/worker turns 200",
       "ok": true,
-      "ms": 1620
+      "ms": 1370
     },
     {
       "name": "the queued email is delivered to the dev provider (nothing leaves this machine)",
       "ok": true,
-      "ms": 121
+      "ms": 253
     },
     {
       "name": "worker stops (graceful shutdown NOT rehearsed on Windows)",
       "ok": true,
-      "ms": 28,
+      "ms": 30,
       "detail": {
         "gracefulShutdownRehearsed": false,
         "exit": {
@@ -174,12 +174,12 @@
     {
       "name": "after the worker stops, /health/worker goes stale within the alert window",
       "ok": true,
-      "ms": 29604
+      "ms": 29365
     },
     {
       "name": "the API restarts against the same database and is ready again",
       "ok": true,
-      "ms": 5677
+      "ms": 4350
     }
   ],
   "passed": 33,

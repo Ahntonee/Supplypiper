@@ -1,15 +1,23 @@
 # Deployment runbook and rehearsal
 
-**Status: rehearsed locally; nothing is deployed anywhere.** No host, domain, TLS certificate, managed database, secrets store, CI pipeline or container image has been chosen or created. This file says what a deployment needs, what has been rehearsed on the development machine, and what has not.
+**Status: rehearsed locally; nothing is deployed anywhere.** No host, domain, TLS certificate, managed database, secrets store or CI pipeline has been chosen or created, and no container image has been built (a Dockerfile and nginx config exist as untested drafts). This file says what a deployment needs, what has been rehearsed on the development machine, and what has not.
 
 ## What a deployment consists of
 | Part | How it runs today | Notes |
 |---|---|---|
 | PostgreSQL 16+ | A hosted database you provide. `docker-compose.yml` and `npm run db:dev` are for development only. | Production refuses a `localhost` / `127.0.0.1` database URL. Each mode (demo, testnet, production) needs its **own** database. |
-| API | `node --import tsx apps/api/src/server.ts` (`npm run dev:api` loads `.env`; a server should set real environment variables instead) | **There is no compiled build.** `tsx` is a devDependency, so the install must include dev dependencies, or a build step must be added first. Decide before the first real deployment. |
-| Email worker | `node --import tsx apps/worker/src/worker.ts` (`npm run worker`) | One or more processes. See `docs/email-worker.md`. |
+| API | `npm run build:server`, then `node dist/server/api.js` (`npm run start:api`). `npm run dev:api` (tsx, loads `.env`) is for development only. | The build bundles our own workspace packages and leaves third-party packages to load from `node_modules`, so the host needs `npm ci --omit=dev` and the generated Prisma client (`npx prisma generate`). The bundles are verified by the rehearsal on Windows with Node 20.18; the Linux host is not. |
+| Email worker | `node dist/server/worker.js` (`npm run start:worker`) | One or more processes. See `docs/email-worker.md`. Operator commands after a build: `node dist/server/worker-admin.js stats` (or `list-dead`, `retention`, `requeue <id>`), with `DATABASE_URL` set. |
 | Web app | `npm run build:web` produces static files in `apps/web/dist` | **The API does not serve them.** A reverse proxy must serve `dist`, route `/api`, `/health` and `/ready` to the API, and terminate TLS. The build emits source maps (`build.sourcemap: true`): do not publish them unless that is intended. |
 | Reverse proxy and TLS | Not created | The session cookie is `Secure` outside demo mode, so testnet and production **require HTTPS**. Behind a proxy set `TRUST_PROXY=true`, `PUBLIC_ORIGIN` (the public host name, bound into wallet challenges) and `ALLOWED_ORIGINS`. |
+
+## Templates in the repository: written, **not run**
+This machine has no Docker and no nginx, so these were never built or loaded. Treat each as a first draft and run its checks before trusting it.
+| File | What it is | First checks |
+|---|---|---|
+| `Dockerfile` | One image for the API, the worker and (through the `migrate` target) migrations; no `.env` is copied in (`.dockerignore`). | Build it; start the API from the image; confirm `/ready` is 200 and the generated Prisma client survived `npm prune --omit=dev`; run the migrate target against an empty database. Needs `openssl`, which the file installs. |
+| `deploy/nginx.conf` | Serves `apps/web/dist`, forwards `/api`, `/health` and `/ready`, keeps `/health/worker` local-only, refuses `.map` files, redirects to HTTPS. Placeholders for host and certificates. | `nginx -t`; load the site over HTTPS; sign in (cookie is `Secure`); confirm a deep link reloads. **No Content-Security-Policy is set**; the app was never tested under one. |
+| `deploy/testnet.env.example` | The explicit settings for a testnet pilot, comments on their own lines (`docker --env-file` keeps a trailing comment as part of the value). | Fill the placeholders outside git; start the API and confirm the startup log says mode `testnet` and verification `concordium-agent-registry`. |
 
 ## Safety-relevant settings (set every one explicitly)
 `SUPPLYPIPER_MODE`, `DATABASE_URL`, `VERIFICATION_ADAPTER=real`, `PAYMENT_ADAPTER=disabled`, `DEV_INBOX=false`, `SEEDED_CREDENTIALS=false`, `AI_PROVIDER` (and its key only if used), `EMAIL_MODE`, `PUBLIC_BASE_URL`, `PUBLIC_ORIGIN`, `ALLOWED_ORIGINS`, `TRUST_PROXY`.
@@ -21,10 +29,10 @@ Secrets (database password, SMTP URL, any AI key) belong in the platform's secre
 ## Order of operations for a first deployment
 1. Create the empty database and a database user with rights on it only.
 2. Set the environment (above). Start nothing yet.
-3. `npm ci` then `npm run db:deploy` (applies migrations; forward-only, see rollback below).
-4. `npm run build:web`; publish `apps/web/dist` behind the proxy.
-5. Start the API; wait for `GET /ready` = 200.
-6. Start the worker; confirm `GET /health/worker` = 200 and `npm run worker:stats` shows no dead events.
+3. `npm ci`, `npx prisma generate --schema prisma/schema.prisma`, then `npm run db:deploy` (applies migrations; forward-only, see rollback below).
+4. `npm run build:server` and `npm run build:web`; publish `apps/web/dist` behind the proxy.
+5. Start the API (`node dist/server/api.js`); wait for `GET /ready` = 200.
+6. Start the worker (`node dist/server/worker.js`); confirm `GET /health/worker` = 200 and `npm run worker:stats` shows no dead events.
 7. Open the site, check the environment banner matches the mode (testnet shows "Testnet pilot"), register, and confirm the verification email path for the **configured** mail mode.
 8. Run `npm run worker:retention` (dry run) and confirm it counts, not deletes.
 
@@ -36,7 +44,7 @@ Secrets (database password, SMTP URL, any AI key) belong in the platform's secre
 - The audit trail is a tamper-evident chain (`docs/audit-and-tamper-detection.md`). A restore must restore it whole; a partial restore breaks the chain by design.
 
 ## The rehearsal
-`node --import tsx scripts/rehearse-deploy.mjs` (needs `npm run db:dev`) writes `docs/deploy-rehearsal-results.json`. It creates a scratch database, runs every step below against it, and drops it afterwards.
+`node --import tsx scripts/rehearse-deploy.mjs` (needs `npm run db:dev`) writes `docs/deploy-rehearsal-results.json`. It first builds the server bundles and runs the API and worker **from the built files** (what would be deployed), not through tsx. It creates a scratch database, runs every step below against it, and drops it afterwards.
 
 | Step | What is checked |
 |---|---|

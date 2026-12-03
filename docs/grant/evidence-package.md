@@ -47,7 +47,7 @@ A procurement workflow for small businesses. A buyer publishes a request, invite
 - **Pilot-grade build in demo or testnet mode.** It has never served real users, real money or real suppliers.
 - **No real email provider** has been chosen or exercised; the SMTP adapter is tested only against a local test server. No sender-domain authentication, no bounce handling.
 - **The real AI provider has never been exercised** (no key was available). Without a provider, AI features say "unavailable" and the product works fully without them. The AI assistant never saves, publishes or approves anything.
-- **Not deployed:** no host, domain, TLS, CI, container image or backup procedure exists. No backup/restore drill was possible (no `pg_dump` on the development machine). See `docs/deployment.md`.
+- **Not deployed:** no host, domain, TLS, CI or backup procedure exists, and no container image has been built (a Dockerfile and an nginx config are untested drafts). The API and worker do build to plain JavaScript (`npm run build:server`) and the rehearsal runs those built files. No backup/restore drill was possible (no `pg_dump` on the development machine). See `docs/deployment.md`.
 - **Not tested:** Safari, Firefox, Android, keyboard-only and screen-reader passes, load, or failover.
 - **Retention:** cleanup exists for the outbox, notifications, sessions, tokens and login attempts. **No retention decision has been made** for the audit trail, orders, quotes, AI run traces, analytics or feedback.
 - **One unexplained observation:** the first run of the worker integration tests showed three failures that did not recur in later runs; recorded in `docs/qa-report.md` as unexplained.
