@@ -37,3 +37,10 @@ Screenshots of the proven state and the verified check (no private data), and th
 - The exact output format of your wallet has **not** been confirmed against our parser. The SDK's own type is credential index → key index → hex, which our parser matches; whether the wallet returns exactly that is what this exercise settles.
 - Some wallets show a multi-line message differently; if verification fails with the right account, compare the signed text byte for byte.
 - Registration of a new agent and Agent Card publishing are not built (the registry's `build_*` tools produce unsigned transactions that you would sign in your wallet; the hosted tool list does not include a "set agent URI" builder).
+
+## Registering an agent on testnet (first of two steps)
+`scripts/register-agent-testnet.mjs` builds the registry's `CIS-8004.register` call for your account and serves a local page (127.0.0.1 only) that shows exactly what will be signed; your **Concordium Browser Wallet extension** asks you to approve it. The script never sees a key and refuses to proceed unless the call targets the testnet registry `<12802,0>` and the `register` entrypoint.
+```bash
+node --import tsx scripts/register-agent-testnet.mjs <your testnet account> <agent_uri>
+```
+This only records the agent and the address where its card will be served. It does **not** make the agent verified: that needs a second step (publish the Agent Card with the minted token address, then pin its SHA-256 on-chain with `build_set_agent_uri`). Tested here without a wallet: payload and schema preparation, the safety refusal and the page; **the wallet signing itself has not been run**.
