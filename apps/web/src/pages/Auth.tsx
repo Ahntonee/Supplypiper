@@ -24,6 +24,30 @@ export function AuthFrame({ title, sub, children }: { title: string; sub?: strin
   );
 }
 
+/** Shown only when the server is in demo mode and publishes sample accounts. Nothing here is real: sample organisations, sample prices. */
+function DemoAccounts({ onSignIn, pending }: { onSignIn: (email: string, password: string) => void; pending: boolean }) {
+  const env = useEnv();
+  const demo = env.data?.demoAccounts;
+  if (env.data?.mode !== "demo" || !demo) return null;
+  return (
+    <section aria-labelledby="demo-heading" className="grid gap-3 rounded-lg border border-border bg-attention-bg/40 p-4">
+      <div>
+        <h2 id="demo-heading" className="text-base font-semibold">Try the demo</h2>
+        <p className="mt-1 text-sm text-text-muted">Sign in as a sample user. Everything here is invented sample data, shared by everyone trying the demo. Please do not enter real business or personal information. New sign-ups cannot verify their email in this demo, so use these accounts.</p>
+      </div>
+      <ul className="grid gap-2">
+        {demo.accounts.map((a) => (
+          <li key={a.email} className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm"><strong>{a.role}</strong> <span className="text-text-muted">· {a.org}</span></span>
+            <Button type="button" variant="secondary" disabled={pending} onClick={() => onSignIn(a.email, demo.password)}>Sign in as {a.role.toLowerCase()}</Button>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-text-muted">Start as the buyer to compare two sample quotes and approve one. Each supplier account shows that supplier's side.</p>
+    </section>
+  );
+}
+
 const loginSchema = z.object({ email: z.string().trim().email("Enter a valid email address"), password: z.string().min(1, "Enter your password") });
 
 export function Login() {
@@ -49,6 +73,7 @@ export function Login() {
         <Field label="Password" error={errors.password?.message}>{(a) => <Input {...a} type="password" autoComplete="current-password" {...register("password")} />}</Field>
         <Button type="submit" pending={login.isPending}>Sign in</Button>
       </form>
+      <DemoAccounts onSignIn={(email, password) => { setFormError(null); login.mutate({ email, password }); }} pending={login.isPending} />
       <p className="text-sm"><Link className="font-medium text-primary underline" to="/forgot-password">Forgot your password?</Link></p>
       <p className="text-sm text-text-muted">New to SupplyPiper? <Link className="font-medium text-primary underline" to="/register">Request pilot access</Link></p>
     </AuthFrame>

@@ -27,7 +27,7 @@ const assistant = createAssistantService({ prisma, provider, ai: config.ai });
 const recovered = await recoverStaleRuns(prisma, config.ai.timeoutMs * 2);
 
 const app = createApp({
-  config, prisma, allowedOrigins, verification, accountProvider, assistant, audience: process.env.PUBLIC_ORIGIN ?? "localhost",
+  config, prisma, allowedOrigins, webRoot: process.env.WEB_DIST || undefined, verification, accountProvider, assistant, audience: process.env.PUBLIC_ORIGIN ?? "localhost",
   checkReady: async () => { await prisma.$queryRaw`SELECT 1`; return true; },
 });
 app.set("trust proxy", process.env.TRUST_PROXY === "true");

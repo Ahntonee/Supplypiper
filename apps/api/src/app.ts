@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import type { PrismaClient } from "@prisma/client";
 import express, { type ErrorRequestHandler, type Express } from "express";
 import { authRouter, requestGuards, sessionLoader } from "./auth";
 import type { AppConfig } from "./config";
 import { ApiError } from "./errors";
+import { DEMO_ACCOUNTS } from "./demoAccounts";
 import { agentsRouter } from "./agents";
 import { assistantRouter, type AssistantService } from "./assistant";
 import { quoteAgentRouter } from "./quoteAgent";
@@ -32,6 +35,8 @@ export interface AppDeps {
   audience?: string;
   /** Optional AI assistant. Absent or unavailable means every AI feature reports "unavailable" and the manual product is unaffected. */
   assistant?: AssistantService;
+  /** Directory of the built web app. When set, this server also serves the site (one service for site and API). */
+  webRoot?: string;
 }
 
 export function createApp(deps: AppDeps): Express {
@@ -87,6 +92,8 @@ export function createApp(deps: AppDeps): Express {
       verificationAdapter: deps.config.verificationAdapter,
       paymentsEnabled: deps.config.paymentAdapter !== "disabled",
       devInbox: deps.config.devInbox,
+      // Public by design and only in demo mode (config refuses it elsewhere): the shared password for sample accounts that hold sample data.
+      demoAccounts: deps.config.mode === "demo" && deps.config.demoLoginPassword ? { password: deps.config.demoLoginPassword, accounts: DEMO_ACCOUNTS } : null,
       aiAvailable: !!deps.assistant?.available,
       verificationFreshnessSeconds: deps.config.verificationFreshnessMs / 1000,
     });
@@ -116,6 +123,16 @@ export function createApp(deps: AppDeps): Express {
     app.use("/api/v1", quoteAgentRouter(deps.prisma));
     app.use("/api/v1", ordersRouter(deps.prisma));
     app.use("/api/v1", notificationsRouter(deps.prisma));
+  }
+
+  if (deps.webRoot && existsSync(path.join(deps.webRoot, "index.html"))) {
+    const root = path.resolve(deps.webRoot);
+    // Source maps are never served: the deployed site does not expose source.
+    app.use((req, res, next) => (req.path.endsWith(".map") ? next(new ApiError(404, "NOT_FOUND", "No such route")) : next()));
+    app.use("/assets", express.static(path.join(root, "assets"), { immutable: true, maxAge: "1y", index: false }));
+    app.use(express.static(root, { index: false }));
+    // Single-page-app fallback for page routes only; API and health paths keep their JSON errors.
+    app.get(/^\/(?!api\/|health|ready|assets\/).*/, (_req, res) => { res.setHeader("cache-control", "no-cache"); res.sendFile(path.join(root, "index.html")); });
   }
 
   app.use((_req, _res, next) => next(new ApiError(404, "NOT_FOUND", "No such route")));

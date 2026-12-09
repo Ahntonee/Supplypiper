@@ -22,6 +22,8 @@ export interface AppConfig {
   seededCredentials: boolean;
   /** Local-only mail inbox for development. Never allowed in production. */
   devInbox: boolean;
+  /** Demo mode only: a shared password shown publicly on the sign-in page for the sample accounts. Never set outside demo mode. */
+  demoLoginPassword?: string;
   ai: AiConfig;
 }
 
@@ -71,12 +73,15 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     if (devInbox) problems.push("production must not expose the development inbox");
     if (/localhost|127\.0\.0\.1/.test(databaseUrl)) problems.push("production must not point at a local database");
   }
+  const demoLoginPassword = env.DEMO_LOGIN_PASSWORD || undefined;
+  if (demoLoginPassword && mode !== "demo") problems.push("DEMO_LOGIN_PASSWORD is only allowed in demo mode");
+  if (demoLoginPassword && demoLoginPassword.length < 12) problems.push("DEMO_LOGIN_PASSWORD must be at least 12 characters");
   if (mode !== "demo" && verificationAdapter === "mock") {
     problems.push("the mock verification adapter is only allowed in demo mode");
   }
   if (problems.length) throw new ConfigError(problems);
   return {
     mode: mode!, port: Number(env.PORT ?? "4000"), databaseUrl, verificationAdapter, paymentAdapter,
-    verificationFreshnessMs: freshness * 1000, seededCredentials, devInbox, ai,
+    verificationFreshnessMs: freshness * 1000, seededCredentials, devInbox, demoLoginPassword, ai,
   };
 }
