@@ -29,21 +29,16 @@ function DemoAccounts({ onSignIn, pending }: { onSignIn: (email: string, passwor
   const env = useEnv();
   const demo = env.data?.demoAccounts;
   if (env.data?.mode !== "demo" || !demo) return null;
+  const short: Record<string, string> = { Buyer: "Buyer", "Supplier A": "Supplier A", "Supplier B": "Supplier B" };
   return (
-    <section aria-labelledby="demo-heading" className="grid gap-3 rounded-lg border border-border bg-attention-bg/40 p-4">
-      <div>
-        <h2 id="demo-heading" className="text-base font-semibold">Try the demo</h2>
-        <p className="mt-1 text-sm text-text-muted">Sign in as a sample user. Everything here is invented sample data, shared by everyone trying the demo. Please do not enter real business or personal information. New sign-ups cannot verify their email in this demo, so use these accounts.</p>
-      </div>
-      <ul className="grid gap-2">
+    <section aria-labelledby="demo-heading" className="grid gap-2 rounded-lg border border-border bg-attention-bg/40 p-3">
+      <h2 id="demo-heading" className="text-base font-semibold">Try the demo: one click, sample data</h2>
+      <div className="flex flex-wrap gap-2">
         {demo.accounts.map((a) => (
-          <li key={a.email} className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm"><strong>{a.role}</strong> <span className="text-text-muted">· {a.org}</span></span>
-            <Button type="button" variant="secondary" disabled={pending} onClick={() => onSignIn(a.email, demo.password)}>Sign in as {a.role.toLowerCase()}</Button>
-          </li>
+          <Button key={a.email} type="button" variant={a.role === "Buyer" ? "primary" : "secondary"} disabled={pending} onClick={() => onSignIn(a.email, demo.password)}>{short[a.role] ?? a.role}</Button>
         ))}
-      </ul>
-      <p className="text-xs text-text-muted">Start as the buyer to compare two sample quotes and approve one. Each supplier account shows that supplier's side.</p>
+      </div>
+      <p className="text-xs text-text-muted">Start with Buyer. Invented sample data shared by all testers; do not enter real information. New sign-ups cannot verify email in this demo.</p>
     </section>
   );
 }
@@ -63,6 +58,7 @@ export function Login() {
   });
   return (
     <AuthFrame title="Sign in" sub="Use the email you verified when you created your account.">
+      <DemoAccounts onSignIn={(email, password) => { setFormError(null); login.mutate({ email, password }); }} pending={login.isPending} />
       <form className="grid gap-4" noValidate onSubmit={handleSubmit((v) => { setFormError(null); login.mutate(v); })}>
         {formError && (
           <Alert tone="danger" title={formError.code === "EMAIL_NOT_VERIFIED" ? "Verify your email first" : formError.code === "RATE_LIMITED" ? "Too many attempts" : "Could not sign in"}>
@@ -73,7 +69,6 @@ export function Login() {
         <Field label="Password" error={errors.password?.message}>{(a) => <Input {...a} type="password" autoComplete="current-password" {...register("password")} />}</Field>
         <Button type="submit" pending={login.isPending}>Sign in</Button>
       </form>
-      <DemoAccounts onSignIn={(email, password) => { setFormError(null); login.mutate({ email, password }); }} pending={login.isPending} />
       <p className="text-sm"><Link className="font-medium text-primary underline" to="/concordium">Concordium identity check</Link></p>
       <p className="text-sm"><Link className="font-medium text-primary underline" to="/forgot-password">Forgot your password?</Link></p>
       <p className="text-sm text-text-muted">New to SupplyPiper? <Link className="font-medium text-primary underline" to="/register">Request pilot access</Link></p>
