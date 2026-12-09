@@ -47,7 +47,7 @@ describe("serving the built site from the API", () => {
   });
   it("publishes the sample accounts only when a demo password is configured", async () => {
     const on = (await (await fetch(`${url}/api/v1/environment`)).json()) as { demoAccounts: { password: string; accounts: { email: string }[] } | null };
-    expect(on.demoAccounts?.accounts.map((a) => a.email)).toEqual(["demo-buyer@example.test", "demo-supplier-a@example.test", "demo-supplier-b@example.test"]);
+    expect(on.demoAccounts?.accounts.map((a) => a.email)).toEqual(["demo-buyer@supplypiper.com", "demo-supplier-a@supplypiper.com", "demo-supplier-b@supplypiper.com"]);
     const off = (await (await fetch(`${plainUrl}/api/v1/environment`)).json()) as { demoAccounts: unknown };
     expect(off.demoAccounts).toBeNull();
   });

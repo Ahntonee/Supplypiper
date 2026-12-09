@@ -28,7 +28,7 @@ services:
       - key: WEB_DIST
         value: apps/web/dist
       - key: DEMO_LOGIN_PASSWORD
-        generateValue: true
+        value: Demo@supplypiper
       - key: DATABASE_URL
         fromDatabase:
           name: supplypiper-demo-db

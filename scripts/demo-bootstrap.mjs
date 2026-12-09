@@ -8,7 +8,7 @@ const PORT = process.env.PORT ?? "4000";
 const BASE = process.env.BOOTSTRAP_URL ?? `http://127.0.0.1:${PORT}`;
 const PW = process.env.DEMO_LOGIN_PASSWORD ?? "";
 if (PW.length < 12) { console.error("DEMO_LOGIN_PASSWORD (12+ characters) is required."); process.exit(2); }
-const ACCOUNTS = { buyer: "demo-buyer@example.test", a: "demo-supplier-a@example.test", b: "demo-supplier-b@example.test" }; // keep in step with apps/api/src/demoAccounts.ts
+const ACCOUNTS = { buyer: "demo-buyer@supplypiper.com", a: "demo-supplier-a@supplypiper.com", b: "demo-supplier-b@supplypiper.com" }; // keep in step with apps/api/src/demoAccounts.ts
 const DAY = 864e5; const iso = (ms) => new Date(Date.now() + ms).toISOString();
 
 class Api {
