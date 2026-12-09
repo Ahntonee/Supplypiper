@@ -59,3 +59,6 @@ Thumbs.db
 agent-traces/
 *.trace.json
 *.stackdump
+
+# Local demo sign-in details
+.demo/
