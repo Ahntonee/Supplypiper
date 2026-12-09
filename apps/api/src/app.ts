@@ -7,6 +7,8 @@ import { authRouter, requestGuards, sessionLoader } from "./auth";
 import type { AppConfig } from "./config";
 import { ApiError } from "./errors";
 import { DEMO_ACCOUNTS } from "./demoAccounts";
+import { concordiumRouter } from "./concordium";
+import type { RegistryClient } from "@supplypiper/concordium";
 import { agentsRouter } from "./agents";
 import { assistantRouter, type AssistantService } from "./assistant";
 import { quoteAgentRouter } from "./quoteAgent";
@@ -37,6 +39,8 @@ export interface AppDeps {
   assistant?: AssistantService;
   /** Directory of the built web app. When set, this server also serves the site (one service for site and API). */
   webRoot?: string;
+  /** Read-only registry client for the public testnet lookup page. Absent means that page reports unavailable. */
+  registryClient?: RegistryClient;
 }
 
 export function createApp(deps: AppDeps): Express {
@@ -98,6 +102,8 @@ export function createApp(deps: AppDeps): Express {
       verificationFreshnessSeconds: deps.config.verificationFreshnessMs / 1000,
     });
   });
+
+  if (deps.registryClient && deps.config.mode !== "production") app.use("/api/v1", concordiumRouter(deps.registryClient));
 
   if (deps.prisma && deps.config.devInbox) {
     const prisma = deps.prisma;

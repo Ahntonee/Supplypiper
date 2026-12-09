@@ -6,6 +6,7 @@ import "./styles.css";
 import { ApiError } from "./api";
 import { Shell } from "./components/Shell";
 import { DevInbox, Login, Register, Verify } from "./pages/Auth";
+import { ConcordiumCheck } from "./pages/ConcordiumCheck";
 import { AcceptInvite, ForgotPassword, ResetPassword } from "./pages/AccountRecovery";
 import { NotificationsPage } from "./pages/Notifications";
 import Catalogue from "./pages/Catalogue";
@@ -40,6 +41,7 @@ const router = createBrowserRouter([
   { errorElement: <RouteError />, children: [
   { path: "/", element: <Home /> },
   { path: "/login", element: <Login /> },
+  { path: "/concordium", element: <ConcordiumCheck /> },
   { path: "/register", element: <Register /> },
   { path: "/verify", element: <Verify /> },
   { path: "/forgot-password", element: <ForgotPassword /> },

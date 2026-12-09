@@ -74,6 +74,7 @@ export function Login() {
         <Button type="submit" pending={login.isPending}>Sign in</Button>
       </form>
       <DemoAccounts onSignIn={(email, password) => { setFormError(null); login.mutate({ email, password }); }} pending={login.isPending} />
+      <p className="text-sm"><Link className="font-medium text-primary underline" to="/concordium">Concordium identity check</Link></p>
       <p className="text-sm"><Link className="font-medium text-primary underline" to="/forgot-password">Forgot your password?</Link></p>
       <p className="text-sm text-text-muted">New to SupplyPiper? <Link className="font-medium text-primary underline" to="/register">Request pilot access</Link></p>
     </AuthFrame>

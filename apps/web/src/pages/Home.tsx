@@ -15,6 +15,7 @@ export default function Home() {
       <header className="mx-auto flex max-w-[1120px] items-center justify-between px-4 py-4 sm:px-8">
         <Wordmark />
         <nav aria-label="Account" className="flex items-center gap-2">
+          <Link className={buttonClasses("ghost")} to="/concordium">Concordium check</Link>
           <Link className={buttonClasses("ghost")} to="/login">Sign in</Link>
         </nav>
       </header>
