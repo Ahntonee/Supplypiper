@@ -1,4 +1,5 @@
 import type { PrismaClient, User } from "@prisma/client";
+import { DEMO_ACCOUNTS } from "./demoAccounts";
 import { Router, type NextFunction, type Request, type RequestHandler, type Response } from "express";
 import { z } from "zod";
 import type { AppConfig } from "./config";
@@ -108,7 +109,9 @@ export function authRouter(prisma: PrismaClient, config: AppConfig): Router {
       prisma.loginAttempt.count({ where: { email: body.email, success: false, createdAt: { gte: since } } }),
       prisma.loginAttempt.count({ where: { ip, success: false, createdAt: { gte: since } } }),
     ]);
-    if (byEmail >= MAX_FAILS_PER_EMAIL || byIp >= MAX_FAILS_PER_IP) {
+    // The public demo's sample accounts hold invented data and publish their password on the sign-in page, so a typo must never lock a visitor out (demo mode only).
+    const publicDemoAccount = config.mode === "demo" && !!config.demoLoginPassword && DEMO_ACCOUNTS.some((d) => d.email === body.email);
+    if (!publicDemoAccount && (byEmail >= MAX_FAILS_PER_EMAIL || byIp >= MAX_FAILS_PER_IP)) {
       throw new ApiError(429, "RATE_LIMITED", "Too many attempts. Try again in 15 minutes.");
     }
     const user = await prisma.user.findUnique({ where: { email: body.email } });
