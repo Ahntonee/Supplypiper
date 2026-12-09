@@ -6,7 +6,7 @@
 import { createServer } from "node:http";
 import { credentials } from "@grpc/grpc-js";
 import { ConcordiumGRPCNodeClient } from "@concordium/web-sdk/nodejs";
-import { ContractAddress, TransactionHash, getEmbeddedModuleSchema } from "@concordium/web-sdk";
+import { ContractAddress, ContractName, EntrypointName, TransactionHash, getEmbeddedModuleSchema, getUpdateContractParameterSchema, serializeTypeValue } from "@concordium/web-sdk";
 import { build } from "esbuild";
 import { createMcpClient, isAccountAddress } from "../packages/concordium/src/index.ts";
 
@@ -35,11 +35,18 @@ const inst = await grpc.getInstanceInfo(ContractAddress.create(REGISTRY.index, R
 const src = await grpc.getModuleSource(inst.sourceModule);
 const schema = await getEmbeddedModuleSchema(src);
 if (!schema) { console.error("The registry module has no embedded schema; cannot prepare the wallet call."); process.exit(1); }
-const payload = {
-  account, agentUri, contract: REGISTRY, energy, parameter: b.parameter_json,
-  // A "versioned" schema carries its own version; an "unversioned" one needs the module's version passed alongside.
-  schemaBase64: Buffer.from(schema.buffer).toString("base64"), schemaVersion: schema.type === "unversioned" ? src.version : null,
-};
+// The wallet is given the schema of THIS call's parameter only (not the whole module), so it does not have to look the contract up by name.
+// Before showing anything, check that serialising our JSON with that schema gives exactly the bytes the registry's own builder produced.
+const paramSchema = getUpdateContractParameterSchema(schema.buffer, ContractName.fromString("CIS-8004"), EntrypointName.fromString("register"), schema.type === "unversioned" ? src.version : undefined);
+const ours = Buffer.from(serializeTypeValue(b.parameter_json, paramSchema.buffer.slice(paramSchema.byteOffset, paramSchema.byteOffset + paramSchema.byteLength)).buffer).toString("hex");
+if (ours !== String(b.parameter_hex).toLowerCase()) {
+  console.error("Parameter bytes do not match what the registry's builder produced. Refusing.");
+  console.error("  ours:  ", ours.slice(0, 80));
+  console.error("  theirs:", String(b.parameter_hex).slice(0, 80));
+  process.exit(1);
+}
+console.log("Parameter bytes match the registry builder's (" + ours.length / 2 + " bytes).");
+const payload = { account, agentUri, contract: REGISTRY, energy, parameter: b.parameter_json, paramSchemaBase64: Buffer.from(paramSchema).toString("base64") };
 
 // 3. The page. Bundled with the SDK so the transaction payload uses the SDK's own types.
 const pageSource = `
@@ -70,7 +77,7 @@ $("send").onclick = async () => {
   try {
     const hash = await wallet.sendTransaction(connected, AccountTransactionType.Update,
       { amount: CcdAmount.zero(), address: ContractAddress.create(p.contract.index, p.contract.subindex), receiveName: ReceiveName.create("CIS-8004", "register"), maxContractExecutionEnergy: Energy.create(p.energy) },
-      p.parameter, p.schemaBase64, p.schemaVersion ?? undefined);
+      p.parameter, { type: "parameter", value: p.paramSchemaBase64 });
     say("Submitted. Transaction hash: " + hash + ". Waiting for it to finalise (about a minute); you can close this page.");
     await fetch("/result", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ hash: String(hash) }) });
   } catch (e) { say("Not sent: " + (e?.message ?? e), true); $("send").disabled = false; }
