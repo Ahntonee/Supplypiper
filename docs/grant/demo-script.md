@@ -19,15 +19,19 @@ Record your screen with narration. Say only what you see. The app shows a **"Dem
 
 **2:05 to 2:20, approval.** Click **Review and approve** on one quote. Point at the exact total and quote version shown. Confirm. "The approval is bound to this exact quote version and total. A human clicks it; the software never does."
 
-**2:20 to 2:50, the real registry check (terminal).** Run:
+**2:20 to 2:50, the real registry check (terminal).** First our own registered agent, then a third-party one. Run:
+```bash
+npm run check:agent -- testnet JyP9VsMjuVcYXsqsQqJ6L 3vCBVQ8AMLbyXqdk2wAtbhgAQ8kD4RMP74qNRPk967GFkTZrFC
+```
+"This is our own agent, registered on Concordium testnet from our wallet. The check confirms it exists, is active and has the right owner. It says unverified because we have not published its Agent Card yet. The product will not let it into the verified lane until it passes." Then run:
 ```bash
 npm run check:agent -- testnet JyP9UhTu6PeHXpm6LAhSy 3oPfuWN3BfDHa2GFstC9SkrSFkTWFKdrg2c9cLdpGjphewLJeL
 ```
-"This is the same verifier, run against the live Concordium testnet registry. The agent here belongs to a third party and is used only to show the check working: it returns verified, with the five things it does not prove listed." Do **not** say it is your agent.
+"This is the same verifier, run against the live Concordium testnet registry. The agent here belongs to a third party and is used only to show the check working: it returns verified, with the five things it does not prove listed." Do **not** say this second one is your agent.
 
 **2:50 to 3:00, honest close.** "Today this runs locally. Next: a real-wallet ownership proof, a testnet pilot on a public host, and a real email provider. Thank you."
 
 ## Do not say
 - That anyone is using it, or any numbers of users, orders or revenue (none exist).
-- That the agent in the terminal scene is yours.
+- That the second agent in the terminal scene is yours, or that ours is verified (it is registered only).
 - That payments, mainnet or the AI features are working. AI is off in this demo and the screen says "AI assistant unavailable".
