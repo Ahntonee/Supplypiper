@@ -3,6 +3,8 @@
 import { spawn, spawnSync } from "node:child_process";
 
 if (process.env.SUPPLYPIPER_MODE !== "demo") { console.error("render-start is for the demo only: SUPPLYPIPER_MODE must be demo."); process.exit(2); }
+// The public demo's sample password is deliberately public (it is shown on the sign-in page and opens invented sample data only), so it is fixed here rather than depending on a dashboard setting.
+process.env.DEMO_LOGIN_PASSWORD = "Demo@supplypiper";
 const migrate = spawnSync(process.execPath, ["node_modules/prisma/build/index.js", "migrate", "deploy", "--schema", "prisma/schema.prisma"], { stdio: "inherit", env: process.env });
 if (migrate.status !== 0) { console.error("Database migration failed; not starting."); process.exit(1); }
 
