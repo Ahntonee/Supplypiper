@@ -1,0 +1,53 @@
+{
+  "name": "SupplyPiper Supplier Quote Agent (testnet demo)",
+  "description": "A rule-based supplier quote agent used to demonstrate SupplyPiper on Concordium testnet. It drafts quotes from a supplier's own price rules; a person approves every order. Testnet only, not a production service.",
+  "url": "https://raw.githubusercontent.com/Ahntonee/Supplypiper/main/agent-card/supplier-quote-agent.json",
+  "version": "1.0.0",
+  "defaultInputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "authentication": {
+    "schemes": []
+  },
+  "skills": [],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+        "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+        "required": false,
+        "params": {
+          "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9VsMjuVcYXsqsQqJ6L",
+          "owner": {
+            "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:3vCBVQ8AMLbyXqdk2wAtbhgAQ8kD4RMP74qNRPk967GFkTZrFC"
+          },
+          "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:3vCBVQ8AMLbyXqdk2wAtbhgAQ8kD4RMP74qNRPk967GFkTZrFC",
+          "contracts": {
+            "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+            "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+          },
+          "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+          "verification": {
+            "service": "Concordium Agent Registry",
+            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9VsMjuVcYXsqsQqJ6L",
+            "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+            "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+          }
+        }
+      }
+    ]
+  },
+  "registrations": [
+    {
+      "agentId": 2153,
+      "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+    }
+  ]
+}
