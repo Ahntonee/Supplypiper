@@ -23,7 +23,7 @@ Record your screen with narration. Say only what you see. The app shows a **"Dem
 ```bash
 npm run check:agent -- testnet JyP9VsMjuVcYXsqsQqJ6L 3vCBVQ8AMLbyXqdk2wAtbhgAQ8kD4RMP74qNRPk967GFkTZrFC
 ```
-"This is our own agent, registered on Concordium testnet from our wallet. The check confirms it exists, is active and has the right owner. It says unverified because we have not published its Agent Card yet. The product will not let it into the verified lane until it passes." Then run:
+"This is our own agent, registered on Concordium testnet from our wallet. The check confirms it exists, is active and has the right owner. It also passes the badge check: its Agent Card is published and its hash matches the one pinned on chain. That is identity only, not quality or solvency. A supplier agent can use the verified lane only after passing this and being authorised by its organisation." Then run:
 ```bash
 npm run check:agent -- testnet JyP9UhTu6PeHXpm6LAhSy 3oPfuWN3BfDHa2GFstC9SkrSFkTWFKdrg2c9cLdpGjphewLJeL
 ```

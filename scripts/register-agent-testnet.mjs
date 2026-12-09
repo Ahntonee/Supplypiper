@@ -15,11 +15,16 @@ if (!account || !agentUri) { console.error("Usage: node --import tsx scripts/reg
 if (!isAccountAddress(account)) { console.error("That is not a valid Concordium account address."); process.exit(2); }
 if (!/^https:\/\/[^/\s]+\/\S*$/.test(agentUri)) { console.error("agent_uri must be an https URL where the Agent Card will be served."); process.exit(2); }
 
-const REGISTRY = { index: 12802, subindex: 0, receive: "CIS-8004.register" }; // trusted testnet registry (packages/concordium/src/registry.ts)
+// SET_URI_HASH=<64 hex> TOKEN_ID=<n> switches from the first call (register) to the second (setAgentURI: point the agent at its published card and pin the card's SHA-256).
+const SET_HASH = process.env.SET_URI_HASH ?? null;
+if (SET_HASH && (!/^[0-9a-f]{64}$/.test(SET_HASH) || !/^[0-9]+$/.test(process.env.TOKEN_ID ?? ""))) { console.error("SET_URI_HASH must be 64 lowercase hex characters and TOKEN_ID a number."); process.exit(2); }
+const REGISTRY = { index: 12802, subindex: 0, receive: SET_HASH ? "CIS-8004.setAgentURI" : "CIS-8004.register" }; // trusted testnet registry (packages/concordium/src/registry.ts)
 const mcp = createMcpClient({ url: process.env.REGISTRY_MCP_URL ?? "https://agent-registry-mcp.concordium.com/mcp" });
 
 // 1. The unsigned call, from the registry's own builder. Nothing is signed or sent here.
-const built = await mcp.call("build_register", { sender: account, agent_uri: agentUri, network: "testnet" });
+const built = SET_HASH
+  ? await mcp.call("build_set_agent_uri", { sender: account, token_id: process.env.TOKEN_ID, agent_uri: agentUri, metadata_hash_hex: SET_HASH, network: "testnet" })
+  : await mcp.call("build_register", { sender: account, agent_uri: agentUri, network: "testnet" });
 if (built.isError || typeof built.value !== "object" || built.value === null) { console.error("The registry builder refused:", JSON.stringify(built.value)); process.exit(1); }
 const b = built.value;
 // Refuse anything but exactly the call we intend: the wallet will be asked to sign what this page shows, so check it before showing it.
@@ -37,7 +42,7 @@ const schema = await getEmbeddedModuleSchema(src);
 if (!schema) { console.error("The registry module has no embedded schema; cannot prepare the wallet call."); process.exit(1); }
 // The wallet is given the schema of THIS call's parameter only (not the whole module), so it does not have to look the contract up by name.
 // Before showing anything, check that serialising our JSON with that schema gives exactly the bytes the registry's own builder produced.
-const paramSchema = getUpdateContractParameterSchema(schema.buffer, ContractName.fromString("CIS-8004"), EntrypointName.fromString("register"), schema.type === "unversioned" ? src.version : undefined);
+const paramSchema = getUpdateContractParameterSchema(schema.buffer, ContractName.fromString("CIS-8004"), EntrypointName.fromString(REGISTRY.receive.split(".")[1]), schema.type === "unversioned" ? src.version : undefined);
 const ours = Buffer.from(serializeTypeValue(b.parameter_json, paramSchema.buffer.slice(paramSchema.byteOffset, paramSchema.byteOffset + paramSchema.byteLength)).buffer).toString("hex");
 if (ours !== String(b.parameter_hex).toLowerCase()) {
   console.error("Parameter bytes do not match what the registry's builder produced. Refusing.");

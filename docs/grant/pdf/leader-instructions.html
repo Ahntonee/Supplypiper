@@ -8,7 +8,7 @@ code,.box{background:#f1f1f1;padding:1px 4px;word-break:break-all}.box{display:b
 <ul>
 <li><b>Code link:</b> <code>https://github.com/Ahntonee/Supplypiper</code></li>
 <li><b>Demo video link:</b> paste the unlisted YouTube link (see step 4).</li>
-<li><b>Testnet link:</b> <code>https://testnet.ccdscan.io/?dcount=1&amp;dentity=transaction&amp;dhash=d4d5c531fa61ec2b8d7dbd1c94992ec09f83f1e0145067e243fe29627b716646</code> (our agent's registration, shows SUCCESS)</li>
+<li><b>Testnet link:</b> <code>https://testnet.ccdscan.io/?dcount=1&amp;dentity=transaction&amp;dhash=72bcc02bd6f5affa30e131817e512453da2e075f912ed30f6d1d6a1b690f7216</code> (publishes our agent's card and pins its hash; shows SUCCESS). Optional second link if allowed: registration <code>https://testnet.ccdscan.io/?dcount=1&amp;dentity=transaction&amp;dhash=d4d5c531fa61ec2b8d7dbd1c94992ec09f83f1e0145067e243fe29627b716646</code></li>
 <li><b>Live demo link:</b> <code>https://supplypiper-demo.onrender.com/</code> (first load can take a minute)</li>
 <li><b>Presentation link:</b> skip.</li>
 </ul>
@@ -25,7 +25,7 @@ code,.box{background:#f1f1f1;padding:1px 4px;word-break:break-all}.box{display:b
 
 Where we are: a working build that runs in testnet mode, hundreds of automated tests, and a verifier checked against live testnet registry data. We registered our own agent (#2153) in the testnet registry from our wallet. A demo with sample data is live; there are no real users yet.
 
-What is left before real users: (1) publishing an Agent Card for our registered testnet agent so it can earn the verified badge, and a real-wallet ownership proof; (2) a testnet pilot on a public HTTPS host with backups and alerting; (3) a real email provider with sender-domain authentication; (4) running the verifier against the mainnet registry (read-only probes done; never run inside the product); (5) the owners' decisions on applicant company details, licensing and data retention. Payments are out of scope for now.
+What is left before real users: (1) a real-wallet ownership proof inside the product (our agent #2153 is registered with a published card and a valid registry badge check on testnet); (2) a testnet pilot on a public HTTPS host with backups and alerting; (3) a real email provider with sender-domain authentication; (4) running the verifier against the mainnet registry (read-only probes done; never run inside the product); (5) the owners' decisions on applicant company details, licensing and data retention. Payments are out of scope for now.
 
 Who and how: a small invited group of buyers and suppliers in Nigeria on testnet with no real money first, then mainnet identity checks for supplier agents while humans still confirm every order. No users, revenue or customer commitments exist yet.</span>
 
@@ -35,9 +35,9 @@ Who and how: a small invited group of buyers and suppliers in Nigeria on testnet
 <li><b>0:20-0:50</b> Open the "palm oil: 40 L" request. Point at what was asked, the two suppliers, "2 quotes received".</li>
 <li><b>0:50-1:40</b> Click <b>Compare quotes</b>. Point at the landed total, the two quotes (NGN 101,500 and NGN 105,000), and that the cheaper one delivers later. Say: "Ranked by a fixed formula, not AI. Missing charges exclude a quote."</li>
 <li><b>1:40-2:00</b> Scroll to "Verified-agent quotes: None qualify". Say: "An agent can quote here only after a live Concordium registry check and the organisation's authorisation. Verification is identity only, not quality or solvency."</li>
-<li><b>2:00-2:40</b> Open <code>https://supplypiper-demo.onrender.com/concordium</code>. Click <b>Connect Concordium wallet</b> (Chrome, wallet unlocked) or paste <code>3vCBVQ8AMLbyXqdk2wAtbhgAQ8kD4RMP74qNRPk967GFkTZrFC</code>. Show <b>Agent #2153: Active</b> and <b>"Not verified yet"</b>. Say: "Our own agent, registered on Concordium testnet. Registered, not yet verified: we haven't published its Agent Card."</li>
-<li><b>2:40-3:00</b> Say: "Testnet and sample data today. Next: publish the agent card, real-wallet proof, a testnet pilot. Thank you."</li>
+<li><b>2:00-2:40</b> Open <code>https://supplypiper-demo.onrender.com/concordium</code>. Click <b>Connect Concordium wallet</b> (Chrome, wallet unlocked) or paste <code>3vCBVQ8AMLbyXqdk2wAtbhgAQ8kD4RMP74qNRPk967GFkTZrFC</code>. Show <b>Agent #2153: Active</b> and the badge as <b>Valid</b>. Say: "Our own agent, registered on Concordium testnet with its Agent Card published. The registry's check says the badge is valid. That is identity only, not quality or solvency."</li>
+<li><b>2:40-3:00</b> Say: "Testnet and sample data today. Next: real-wallet proof in the product, a testnet pilot. Thank you."</li>
 </ol>
-<p class="no"><b>Never say:</b> anyone uses it, any user/order/revenue numbers, that our agent is verified, that payments, mainnet or AI work.</p>
+<p class="no"><b>Never say:</b> anyone uses it, any user/order/revenue numbers, that verified means good quality or solvent, that payments, mainnet or AI work.</p>
 <p><b>If the /concordium page does not load:</b> show the CCDScan testnet link above instead of that page. Do not change claims.</p>
 <p><b>Upload:</b> YouTube, visibility "Unlisted", then paste the link in the form. Check it plays while logged out.</p>

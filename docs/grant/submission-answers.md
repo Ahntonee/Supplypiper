@@ -14,10 +14,10 @@ A CCDScan or CCDExplorer link to your agent, contract or transactions on Concord
 
 Optional extra (registry's own check of the agent): `https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9VsMjuVcYXsqsQqJ6L`
 
-**Be clear about what it is:** the agent is **registered, not verified**. It has no Agent Card yet, so the registry reports `badge_valid: false` (no agent_uri). Do not claim the Verified badge. A rejected earlier attempt (a9d21fea...) exists on chain; do not use it.
+**Be clear about what it is:** the agent is registered **and its Agent Card is published and pinned on chain** (second transaction, SUCCESS): `https://testnet.ccdscan.io/?dcount=1&dentity=transaction&dhash=72bcc02bd6f5affa30e131817e512453da2e075f912ed30f6d1d6a1b690f7216`. The registry's own badge check now says `badge_valid: true`, and our verifier returns verified. Verification here means identity checks only: not quality, solvency or endorsement.
 
 ## Which Concordium components does your project use? (required, multi-select)
-- **Agent Registry & Verified by Concordium badge: select** (we registered an agent in the registry; we do NOT hold the Verified badge yet). The product checks supplier agents against the real registry and its badge before their quotes enter the verified lane, and again at approval (`docs/agent-accountability.md`). Tested against live testnet data.
+- **Agent Registry & Verified by Concordium badge: select** (Agent #2153 is registered, Active, with its Agent Card published and the badge check valid on testnet). The product checks supplier agents against the real registry and its badge before their quotes enter the verified lane, and again at approval (`docs/agent-accountability.md`). Tested against live testnet data.
 - **Concordium ID / Verify and Access: do not select.** The product does not use it.
 - Other options below the fold were not visible in the screenshots. Select one only if the repository actually uses it; payments (x402) are **not** built, so do not select anything payment-related.
 
@@ -28,7 +28,7 @@ Copy-ready (about 1,500 characters):
 >
 > Where we are: a working build that runs in testnet mode, 229 automated tests, and a verifier checked against live testnet registry data. It is not deployed and has no real users yet.
 >
-> What is left before real users: (1) publishing an Agent Card for our registered testnet agent (#2153, registered from our wallet) so it can earn the verified badge, and a real-wallet ownership proof (the proof check is built and tested with SDK-made signatures); (2) a testnet pilot on a public HTTPS host with backups and alerting (build and deployment templates exist, untested on Linux); (3) a real email provider with sender-domain authentication; (4) running the verifier against the mainnet registry (read-only probes done; never run inside the product); (5) the owners' decisions on applicant company details, licensing and data retention. Payments are out of scope for now.
+> What is left before real users: (1) a real-wallet ownership proof inside the product (our testnet agent #2153 is registered with a published card and a valid badge check, but the product's own wallet-signature proof has not yet run with a real wallet) (the proof check is built and tested with SDK-made signatures); (2) a testnet pilot on a public HTTPS host with backups and alerting (build and deployment templates exist, untested on Linux); (3) a real email provider with sender-domain authentication; (4) running the verifier against the mainnet registry (read-only probes done; never run inside the product); (5) the owners' decisions on applicant company details, licensing and data retention. Payments are out of scope for now.
 >
 > Who and how: a small invited group of buyers and suppliers in Nigeria on testnet with no real money first, then mainnet identity checks for supplier agents while humans still confirm every order. No users, revenue or customer commitments exist yet.
 
