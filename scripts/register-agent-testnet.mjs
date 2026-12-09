@@ -50,7 +50,7 @@ const payload = { account, agentUri, contract: REGISTRY, energy, parameter: b.pa
 
 // 3. The page. Bundled with the SDK so the transaction payload uses the SDK's own types.
 const pageSource = `
-import { AccountTransactionType, CcdAmount, ContractAddress, Energy, ReceiveName } from "@concordium/web-sdk";
+import { AccountTransactionType, CcdAmount, ContractAddress, Energy } from "@concordium/web-sdk";
 const $ = (id) => document.getElementById(id);
 const p = await (await fetch("/payload.json")).json();
 $("agent").textContent = p.agentUri; $("acct").textContent = p.account; $("contract").textContent = p.contract.index + "," + p.contract.subindex + "  (testnet CIS-8004 registry)";
@@ -76,7 +76,7 @@ $("send").onclick = async () => {
   $("send").disabled = true;
   try {
     const hash = await wallet.sendTransaction(connected, AccountTransactionType.Update,
-      { amount: CcdAmount.zero(), address: ContractAddress.create(p.contract.index, p.contract.subindex), receiveName: ReceiveName.create("CIS-8004", "register"), maxContractExecutionEnergy: Energy.create(p.energy) },
+      { amount: CcdAmount.zero(), address: ContractAddress.create(p.contract.index, p.contract.subindex), receiveName: p.contract.receive, maxContractExecutionEnergy: Energy.create(p.energy) },
       p.parameter, { type: "parameter", value: p.paramSchemaBase64 });
     say("Submitted. Transaction hash: " + hash + ". Waiting for it to finalise (about a minute); you can close this page.");
     await fetch("/result", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ hash: String(hash) }) });
